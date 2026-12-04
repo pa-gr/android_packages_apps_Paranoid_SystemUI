@@ -115,6 +115,7 @@ import com.android.systemui.wallpapers.dagger.WallpaperModule;
 import co.aospa.systemui.biometrics.FingerprintInteractiveToAuthProviderImpl;
 import co.aospa.systemui.controls.AospaControlsTileResourceConfigurationImpl;
 import co.aospa.systemui.qs.tileimpl.ParanoidQSModule;
+import co.aospa.systemui.smartspace.dagger.ParanoidSmartspaceModule;
 
 import dagger.Binds;
 import dagger.Module;
@@ -187,6 +188,7 @@ import javax.inject.Provider;
         ActionCornerModule.class,
         CursorPositionModule.class,
         ContextualCursorModule.class,
+        ParanoidSmartspaceModule.class,
 }, subcomponents = {
         ReferenceSysUIDisplaySubcomponent.class
 })
