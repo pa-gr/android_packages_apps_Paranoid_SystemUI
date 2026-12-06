@@ -29,6 +29,10 @@ object BcSmartSpaceUtil {
     const val FEATURE_COMBINATION = -1
     const val FEATURE_COMBINATION_AT_STORE = -2
 
+    private const val WEATHER_PACKAGE = "com.google.android.apps.weather"
+    private const val GSA_TRAMPOLINE_ACTIVITY =
+        "com.google.android.apps.search.assistant.verticals.ambient.smartspace.trampolineactivity.ExportedSmartspaceTrampolineActivity"
+
     @JvmField var falsingManager: FalsingManager? = null
 
     @JvmField
@@ -148,7 +152,12 @@ object BcSmartSpaceUtil {
             if (falsingManager?.isFalseTap(FalsingManager.LOW_PENALTY) == true) {
                 return@setOnClickListener
             }
-            if (hasIntent) starter.startFromAction(action, v, showOnLockscreen)
+            val weatherIntent = getWeatherIntent(v.context, target, action.intent)
+            if (weatherIntent != null) {
+                starter.startIntent(v, weatherIntent, showOnLockscreen)
+            } else if (hasIntent) {
+                starter.startFromAction(action, v, showOnLockscreen)
+            }
             notifyClick(notifier, tag, target, action.id)
         }
     }
@@ -170,11 +179,30 @@ object BcSmartSpaceUtil {
             if (falsingManager?.isFalseTap(FalsingManager.LOW_PENALTY) == true) {
                 return@setOnClickListener
             }
-            if (action.intent != null || action.pendingIntent != null) {
-                getIntentStarter(notifier, tag).startFromAction(action, v, showOnLockscreen)
+            val starter = getIntentStarter(notifier, tag)
+            val weatherIntent = getWeatherIntent(v.context, target, action.intent)
+            if (weatherIntent != null) {
+                starter.startIntent(v, weatherIntent, showOnLockscreen)
+            } else if (action.intent != null || action.pendingIntent != null) {
+                starter.startFromAction(action, v, showOnLockscreen)
             }
             notifyClick(notifier, tag, target, action.id.toString())
         }
+    }
+
+    private fun getWeatherIntent(
+        context: Context,
+        target: SmartspaceTarget,
+        intent: Intent?,
+    ): Intent? {
+        if (target.featureType != SmartspaceTarget.FEATURE_WEATHER) return null
+        if (intent?.component?.className != GSA_TRAMPOLINE_ACTIVITY) return null
+        val pm = context.packageManager
+        val weatherIntent =
+            pm.getLaunchIntentForPackage(WEATHER_PACKAGE)
+                ?: Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_WEATHER)
+                    .takeIf { it.resolveActivity(pm) != null }
+        return weatherIntent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     private fun notifyClick(
